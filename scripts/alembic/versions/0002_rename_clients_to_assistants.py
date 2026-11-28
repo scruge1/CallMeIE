@@ -35,6 +35,7 @@ right table after this migration applies. See:
 """
 from __future__ import annotations
 
+import sqlalchemy as sa
 from alembic import op
 
 
@@ -45,6 +46,8 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # Alembic stamps this 33-character revision after upgrade() returns.
+    op.alter_column("alembic_version", "version_num", type_=sa.Text())
     op.rename_table("clients", "assistants")
     op.execute("ALTER INDEX IF EXISTS idx_clients_created_at RENAME TO idx_assistants_created_at")
 
