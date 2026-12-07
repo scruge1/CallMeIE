@@ -1967,6 +1967,15 @@ async def capture_lead(request: Request):
     except Exception as e:
         print(f"[DB] Failed to save lead: {e}")
 
+    # Mirror this real demo enquiry into the existing unified lead pipeline.
+    if _lead_ingestor is not None and call_id:
+        _lead_ingestor.upsert(get_db, "demo", {
+            "contact_name": name, "contact_phone": phone,
+            "business_type": business, "interest": interest,
+            "source": source, "callback_requested": callback_requested,
+            "call_id": call_id,
+        }, source_id=call_id)
+
     client = get_client(assistant_id)
     owner = client.get("owner", OWNER_NUMBER)
 
