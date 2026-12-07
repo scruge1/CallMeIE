@@ -33,7 +33,7 @@ from typing import Any
 # Avoid circular import with server.py — caller passes get_db.
 # Wired this way so unit tests can mock the connection factory.
 _PRIORITY_CHANNELS = {"audit"}  # auto-priority=2
-_VALID_CHANNELS = {"discovery", "onboard", "owl_form", "email", "whatsapp", "audit", "manual"}
+_VALID_CHANNELS = {"demo", "discovery", "onboard", "owl_form", "email", "whatsapp", "audit", "manual"}
 
 
 def _normalise_email(s: str | None) -> str | None:
@@ -106,6 +106,7 @@ def upsert(
         "email": "message_id",
         "whatsapp": "wa_id",
         "manual": "manual_id",
+        "demo": "call_id",
     }.get(channel, "source_id")
     source_refs = {source_ref_field: str(source_id)} if source_id is not None else {}
 

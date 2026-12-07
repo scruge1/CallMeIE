@@ -25,11 +25,12 @@ class DemoPrivacyTests(unittest.TestCase):
             yield self.db
         self.sms = AsyncMock()
         self.calendar = Mock()
+        self.ingestor = Mock()
         self.events = []
         def log_event(*args):
             self.events.append(args)
         namespace = dict(Request=Request, BackgroundTasks=BackgroundTasks, JSONResponse=JSONResponse,
-            get_db=get_db, send_sms=self.sms, send_telegram=AsyncMock(), log_event=log_event,
+            _lead_ingestor=self.ingestor, get_db=get_db, send_sms=self.sms, send_telegram=AsyncMock(), log_event=log_event,
             get_client=lambda _: {'name':'Demo','owner':'owner','from':'sender'}, OWNER_NUMBER='owner',
             TWILIO_FROM='sender', DEMO_ASSISTANT_IDS={'claire':'demo'},
             CALLMEIE_CALLBACK_CALENDAR_ID='fixture', create_callback_event=self.calendar,
@@ -77,6 +78,11 @@ class DemoPrivacyTests(unittest.TestCase):
     def test_explicit_callback_request_creates_normal_callback(self):
         self.calendar.return_value={'id':'fixture-event'}
         asyncio.run(self.ns['capture_lead'](self.request({'source':'demo','callback_requested':True})))
+        self.ingestor.upsert.assert_called_once()
+        args, kwargs = self.ingestor.upsert.call_args
+        self.assertEqual(args[1], 'demo')
+        self.assertTrue(args[2]['callback_requested'])
+        self.assertEqual(kwargs['source_id'], 'fictional-call')
         row=self.db.execute('SELECT * FROM leads').fetchone()
         self.assertEqual(row['callback_requested'],1)
         self.assertEqual(row['name'],'')
